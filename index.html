@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef0ff">
+<title>YochiBaby</title>
+<style>
+  :root{
+    --bg:#eef0ff; --card:#ffffff; --ink:#26304d; --muted:#7a83a3;
+    --teal:#14b8a6; --blue:#3b82f6; --violet:#8b5cf6; --amber:#f59e0b;
+    --shadow:0 10px 30px rgba(80,90,180,.12); --radius:24px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:linear-gradient(180deg,#eef0ff 0%,#e6f4ff 100%);color:var(--ink);min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:18px 16px 48px}
+  header{display:flex;align-items:center;gap:12px;padding:6px 2px 16px}
+  .logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--teal),var(--blue));
+    display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);flex:0 0 auto}
+  h1{font-size:26px;margin:0;letter-spacing:.02em}
+  .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .brand{margin-left:auto;border:0;background:#fff;color:var(--blue);font-weight:700;font-size:13px;
+    padding:9px 14px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .timer{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:4px 0 2px}
+  .timer-label{text-align:center;color:var(--muted);font-size:13px;margin-bottom:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{flex:1;border:0;border-radius:999px;padding:15px 18px;font-size:16px;font-weight:700;cursor:pointer;
+    background:#eef2ff;color:var(--ink);min-width:120px}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff}
+  .btn.warn{background:#fff7e6;color:#b45309}
+  .btn.ghost{background:#f3f4fb;color:var(--muted)}
+  .btn.small{padding:10px 14px;font-size:14px;min-width:0}
+  .btn.active{background:var(--blue);color:#fff}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .stat{background:#f6f7ff;border-radius:16px;padding:12px;text-align:center}
+  .stat .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:11px;color:var(--muted);margin-top:2px}
+  .amount{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 16px}
+  .amount button{width:48px;height:48px;border-radius:50%;border:0;background:#eef2ff;font-size:24px;font-weight:800;cursor:pointer;color:var(--blue)}
+  .amount .val{font-size:34px;font-weight:800;min-width:130px;text-align:center;font-variant-numeric:tabular-nums}
+  .amount .val small{font-size:15px;color:var(--muted);font-weight:600}
+  ul.history{list-style:none;margin:0;padding:0}
+  ul.history li{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #eef0fa;font-variant-numeric:tabular-nums}
+  ul.history li:last-child{border-bottom:0}
+  .history .time{font-weight:700}
+  .history .dur{color:var(--muted);font-size:13px}
+  .history .ml{margin-left:auto;font-weight:800;color:var(--blue)}
+  .history .del{border:0;background:#f3f4fb;color:var(--muted);border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12px}
+  .empty{color:var(--muted);text-align:center;padding:14px 0;font-size:14px}
+  .total{text-align:right;font-weight:800;margin-top:12px}
+  input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+  input[type=time],input[type=text]{border:1px solid #dfe4f5;border-radius:14px;padding:12px;font-size:16px;font-family:inherit;background:#fbfcff;color:var(--ink)}
+  .field{display:flex;gap:10px;flex-wrap:wrap}
+  .field>*{flex:1;min-width:130px}
+  .note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:10px}
+  #banner{position:fixed;left:16px;right:16px;top:16px;max-width:488px;margin:0 auto;z-index:60;
+    background:#26304d;color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 16px 40px rgba(0,0,0,.25);
+    display:none;align-items:center;gap:12px}
+  #banner.show{display:flex}
+  #banner button{margin-left:auto;border:0;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;background:#fff;color:#26304d}
+  #light{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:flex-end;
+    padding:28px 22px calc(28px + env(safe-area-inset-bottom));background:#fff}
+  #light.show{display:flex}
+  #light .panel{width:min(440px,100%);background:rgba(255,255,255,.82);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+  #light.night .panel{background:rgba(40,30,20,.55);color:#ffe9c9}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:8px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="banner" role="alert"><span id="bannerText"></span><button id="bannerClose">OK</button></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+        <path d="M20 6h8v5l3 4v22a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V15l3-4V6z" fill="#fff" opacity=".95"/>
+        <path d="M17 26h14v11a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V26z" fill="#bae6fd"/>
+        <circle cx="36" cy="36" r="8" fill="#fff"/><path d="M36 31v5l3.5 2" stroke="#0ea5b7" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>YochiBaby</h1>
+      <div class="sub">ミルク記録・ライト・環境音</div>
+    </div>
+    <button class="brand" id="brandBtn" title="ミルク銘柄を編集">雪印ぴゅあ</button>
+  </header>
+
+  <section class="card">
+    <h2><span class="dot" style="background:var(--teal)"></span>授乳ストップウォッチ</h2>
+    <div class="timer" id="timer">00:00</div>
+    <div class="timer-label" id="timerLabel">スタートで計測開始</div>
+    <div class="amount">
+      <button id="amtMinus" aria-label="ミルク量を減らす">−</button>
+      <div class="val"><span id="amtVal">100</span><small> ml</small></div>
+      <button id="amtPlus" aria-label="ミルク量を増やす">＋</button>
+    </div>
+    <div class="row" id="timerBtns"></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sinceLast">—</div><div class="k">前回授乳から</div></div>
+      <div class="stat"><div class="v" id="nextMilk">—</div><div class="k" id="nextMilkLabel">次回ミルクまで</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot" style="background:var(--blue)"></span>今日の記録</h2>
+    <ul class="history" id="history"></ul>
+    <div class="total" id="historyTotal"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost small" id="addRecord">記録を追加（今の量で）</button>
+      <button class="btn ghost small" id="exportBtn">JSONバックアップ</button>
+    </div>
+    <p class="note">記録はこのブラウザの中だけに保存されます。端末やブラウザを変えると引き継がれません。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot" style="background:var(--amber)"></span>ライト</h2>
+    <div class="row">
+      <button class="btn primary" id="lightOpen">ライトをつける</button>
+      <button class="btn warn" id="nightOpen">ナイトライト</button>
+    </div>
+    <p class="note">画面全体が白く光ります（端末の明るさ自体は変わりません）。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot" style="background:var(--violet)"></span>環境音</h2>
+    <div class="row" id="soundBtns">
+      <button class="btn small" data-sound="white">ホワイトノイズ</button>
+      <button class="btn small" data-sound="rain">雨</button>
+      <button class="btn small" data-sound="wave">波</button>
+      <button class="btn small ghost" data-sound="off">停止</button>
+    </div>
+    <label class="note" for="vol">音量</label>
+    <input type="range" id="vol" min="0" max="100" value="30">
+    <div class="row" id="autoStopBtns">
+      <button class="btn small ghost" data-min="0">自動停止なし</button>
+      <button class="btn small ghost" data-min="15">15分</button>
+      <button class="btn small ghost" data-min="30">30分</button>
+      <button class="btn small ghost" data-min="60">60分</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot" style="background:#ec4899"></span>リマインダー</h2>
+    <div class="field">
+      <input type="time" id="remTime">
+      <input type="text" id="remLabel" placeholder="内容（例：ミルク）" maxlength="40">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary small" id="remSet">セットする</button>
+      <button class="btn ghost small" id="remClear">解除</button>
+    </div>
+    <p class="note" id="remStatus">このページを開いている間だけ、時刻になったらお知らせします。</p>
+  </section>
+
+  <footer>YochiBaby Web版<br>記録は端末内（ブラウザ）にのみ保存されます</footer>
+</div>
+
+<div id="light" aria-hidden="true">
+  <div class="panel">
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn small" data-bright="30">やさしい</button>
+      <button class="btn small" data-bright="65">ふつう</button>
+      <button class="btn small" data-bright="100">最大</button>
+    </div>
+    <input type="range" id="bright" min="5" max="100" value="100" aria-label="明るさ">
+    <div class="row">
+      <button class="btn primary" id="lightClose">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("yochibaby.web."+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k, v){ try{ localStorage.setItem("yochibaby.web."+k, JSON.stringify(v)); }catch(e){} }
+};
+const SCHEDULE = [7,10,13,16,19,22,1,4]; // ミルク時刻（時）
+
+// ---- ミルク銘柄 ----
+let brand = store.get("brand", "雪印ぴゅあ");
+function renderBrand(){ $("brandBtn").textContent = brand; }
+$("brandBtn").addEventListener("click", () => {
+  const v = prompt("ミルク銘柄", brand);
+  if(v && v.trim()){ brand = v.trim(); store.set("brand", brand); renderBrand(); }
+});
+renderBrand();
+
+// ---- ミルク量 ----
+let amount = store.get("lastAmount", 100);
+function renderAmount(){ $("amtVal").textContent = amount; }
+$("amtMinus").addEventListener("click", () => { amount = Math.max(10, amount-10); renderAmount(); });
+$("amtPlus").addEventListener("click", () => { amount = Math.min(300, amount+10); renderAmount(); });
+renderAmount();
+
+// ---- 記録 ----
+let records = store.get("records", []); // {id, startedAt, durationSec, amountMl}
+function saveRecords(){ store.set("records", records); }
+function fmtClock(ts){ const d=new Date(ts); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function fmtDur(sec){ sec=Math.round(sec); const m=Math.floor(sec/60), s=sec%60;
+  if(m>=60) return Math.floor(m/60)+"時間"+(m%60)+"分";
+  return m>0 ? m+"分"+String(s).padStart(2,"0")+"秒" : s+"秒"; }
+function todayStart(){ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+function renderHistory(){
+  const todays = records.filter(r => r.startedAt >= todayStart()).sort((a,b)=>b.startedAt-a.startedAt);
+  const ul = $("history"); ul.innerHTML = "";
+  if(!todays.length){ ul.innerHTML = '<li class="empty">まだ記録はありません</li>'; }
+  todays.forEach(r => {
+    const li = document.createElement("li");
+    li.innerHTML = '<span class="time"></span><span class="dur"></span><span class="ml"></span>';
+    li.querySelector(".time").textContent = fmtClock(r.startedAt);
+    li.querySelector(".dur").textContent = r.durationSec ? fmtDur(r.durationSec) : "";
+    li.querySelector(".ml").textContent = r.amountMl + "ml";
+    const del = document.createElement("button"); del.className="del"; del.textContent="削除";
+    del.addEventListener("click", () => { records = records.filter(x=>x.id!==r.id); saveRecords(); renderHistory(); tick(); });
+    li.appendChild(del); ul.appendChild(li);
+  });
+  const total = todays.reduce((s,r)=>s+r.amountMl,0);
+  $("historyTotal").textContent = todays.length ? "今日 合計 " + total + "ml（" + todays.length + "回）" : "";
+}
+function addRecord(startedAt, durationSec){
+  records.push({id: Date.now()+"-"+Math.random().toString(36).slice(2,7),
+    startedAt: startedAt, durationSec: Math.round(durationSec||0), amountMl: amount});
+  store.set("lastAmount", amount);
+  saveRecords(); renderHistory();
+}
+$("addRecord").addEventListener("click", () => { addRecord(Date.now(), 0); tick(); });
+$("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({app:"YochiBaby Web", exportedAt:new Date().toISOString(), brand, records}, null, 2)],
+    {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "yochibaby-backup.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+});
+
+// ---- ストップウォッチ ----
+// state: idle | running | paused ; accumulated = 一時停止を除いた経過秒
+let sw = store.get("stopwatch", {state:"idle", startedAt:null, segmentStart:null, accumulated:0});
+function saveSw(){ store.set("stopwatch", sw); }
+function elapsedSec(){
+  if(sw.state==="running") return sw.accumulated + (Date.now()-sw.segmentStart)/1000;
+  if(sw.state==="paused") return sw.accumulated;
+  return 0;
+}
+function renderTimerBtns(){
+  const box = $("timerBtns"); box.innerHTML = "";
+  const mk = (label, cls, fn) => { const b=document.createElement("button");
+    b.className="btn "+cls; b.textContent=label; b.addEventListener("click", fn); box.appendChild(b); };
+  if(sw.state==="idle"){
+    mk("スタート", "primary", () => { sw={state:"running", startedAt:Date.now(), segmentStart:Date.now(), accumulated:0}; saveSw(); renderTimerBtns(); tick(); });
+  } else if(sw.state==="running"){
+    mk("一時停止", "warn", () => { sw.accumulated = elapsedSec(); sw.state="paused"; sw.segmentStart=null; saveSw(); renderTimerBtns(); tick(); });
+    mk("終了して記録", "primary", finish);
+  } else {
+    mk("再開", "primary", () => { sw.state="running"; sw.segmentStart=Date.now(); saveSw(); renderTimerBtns(); tick(); });
+    mk("終了して記録", "", finish);
+  }
+}
+function finish(){
+  const dur = elapsedSec(), startedAt = sw.startedAt || Date.now();
+  sw = {state:"idle", startedAt:null, segmentStart:null, accumulated:0}; saveSw();
+  addRecord(startedAt, dur); renderTimerBtns(); tick();
+}
+function fmtTimer(sec){ sec=Math.floor(sec); const m=Math.floor(sec/60), s=sec%60;
+  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+function nextMilkInfo(now){
+  const cands = SCHEDULE.map(h => { const d=new Date(now); d.setHours(h,0,0,0);
+    if(d.getTime()<=now) d.setDate(d.getDate()+1); return d; }).sort((a,b)=>a-b);
+  return cands[0];
+}
+function tick(){
+  $("timer").textContent = fmtTimer(elapsedSec());
+  $("timerLabel").textContent = sw.state==="running" ? "授乳中…" :
+    sw.state==="paused" ? "一時停止中（この時間は記録に入りません）" : "スタートで計測開始";
+  const last = records.length ? Math.max.apply(null, records.map(r=>r.startedAt)) : null;
+  $("sinceLast").textContent = last ? fmtDur((Date.now()-last)/1000) : "—";
+  const next = nextMilkInfo(Date.now());
+  $("nextMilk").textContent = fmtDur((next.getTime()-Date.now())/1000);
+  $("nextMilkLabel").textContent = "次回 " + fmtClock(next.getTime()) + " のミルクまで";
+  checkReminder();
+}
+renderTimerBtns(); renderHistory();
+setInterval(tick, 500); tick();
+
+// ---- ライト ----
+const lightEl = $("light");
+let nightMode = false;
+function applyBright(){
+  const v = Number($("bright").value);
+  if(nightMode){
+    const t = v/100;
+    lightEl.style.background = "rgb(" + Math.round(60+140*t) + "," + Math.round(38+80*t) + "," + Math.round(18+34*t) + ")";
+  } else {
+    const g = Math.round(120 + 135*(v/100));
+    lightEl.style.background = "rgb(" + g + "," + g + "," + g + ")";
+  }
+}
+function openLight(night){
+  nightMode = night;
+  lightEl.classList.toggle("night", night);
+  $("bright").value = night ? 35 : 100;
+  applyBright(); lightEl.classList.add("show"); lightEl.setAttribute("aria-hidden","false");
+  if(navigator.wakeLock) navigator.wakeLock.request("screen").catch(()=>{});
+}
+$("lightOpen").addEventListener("click", () => openLight(false));
+$("nightOpen").addEventListener("click", () => openLight(true));
+$("lightClose").addEventListener("click", () => { lightEl.classList.remove("show"); lightEl.setAttribute("aria-hidden","true"); });
+$("bright").addEventListener("input", applyBright);
+document.querySelectorAll("[data-bright]").forEach(b =>
+  b.addEventListener("click", () => { $("bright").value = b.dataset.bright; applyBright(); }));
+
+// ---- 環境音（WebAudio生成） ----
+let audioCtx=null, soundNodes=null, autoStopTimer=null, currentSound="off";
+function noiseBuffer(ctx){
+  const buf = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  return buf;
+}
+function stopSound(){
+  if(soundNodes){ soundNodes.forEach(n=>{ try{n.stop&&n.stop();}catch(e){} try{n.disconnect();}catch(e){} }); soundNodes=null; }
+  if(autoStopTimer){ clearTimeout(autoStopTimer); autoStopTimer=null; }
+  currentSound="off"; renderSoundBtns();
+}
+function playSound(kind){
+  stopSound();
+  if(kind==="off") return;
+  audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended") audioCtx.resume();
+  const src = audioCtx.createBufferSource(); src.buffer = noiseBuffer(audioCtx); src.loop = true;
+  const gain = audioCtx.createGain(); gain.gain.value = Number($("vol").value)/100 * 0.5;
+  const nodes=[src,gain]; let head=src;
+  if(kind==="rain" || kind==="wave"){
+    const f = audioCtx.createBiquadFilter(); f.type="lowpass";
+    f.frequency.value = kind==="rain" ? 1400 : 500;
+    head.connect(f); head=f; nodes.push(f);
+  }
+  if(kind==="wave"){
+    const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.1;
+    const lfoGain = audioCtx.createGain(); lfoGain.gain.value = gain.gain.value*0.7;
+    lfo.connect(lfoGain); lfoGain.connect(gain.gain); lfo.start(); nodes.push(lfo,lfoGain);
+  }
+  head.connect(gain); gain.connect(audioCtx.destination); src.start();
+  soundNodes=nodes; soundNodes.gainNode=gain; currentSound=kind; renderSoundBtns();
+  const mins = Number(store.get("autoStopMin", 0));
+  if(mins>0) autoStopTimer = setTimeout(stopSound, mins*60000);
+}
+function renderSoundBtns(){
+  document.querySelectorAll("#soundBtns [data-sound]").forEach(b =>
+    b.classList.toggle("active", b.dataset.sound===currentSound));
+  const mins = Number(store.get("autoStopMin", 0));
+  document.querySelectorAll("#autoStopBtns [data-min]").forEach(b =>
+    b.classList.toggle("active", Number(b.dataset.min)===mins));
+}
+document.querySelectorAll("#soundBtns [data-sound]").forEach(b =>
+  b.addEventListener("click", () => playSound(b.dataset.sound)));
+document.querySelectorAll("#autoStopBtns [data-min]").forEach(b =>
+  b.addEventListener("click", () => { store.set("autoStopMin", Number(b.dataset.min));
+    if(currentSound!=="off") playSound(currentSound); else renderSoundBtns(); }));
+$("vol").value = store.get("volume", 30);
+$("vol").addEventListener("input", () => { store.set("volume", Number($("vol").value));
+  if(soundNodes && soundNodes.gainNode) soundNodes.gainNode.gain.value = Number($("vol").value)/100*0.5; });
+renderSoundBtns();
+
+// ---- リマインダー（ページを開いている間のみ） ----
+let reminder = store.get("reminder", null); // {time:"HH:MM", label, firedDate}
+function renderReminder(){
+  $("remStatus").textContent = reminder
+    ? "セット中：" + reminder.time + "「" + reminder.label + "」（このページを開いている間だけお知らせします）"
+    : "このページを開いている間だけ、時刻になったらお知らせします。";
+}
+$("remSet").addEventListener("click", () => {
+  const t = $("remTime").value; if(!t) return;
+  reminder = {time:t, label: $("remLabel").value.trim() || "リマインダー", firedDate:null};
+  store.set("reminder", reminder); renderReminder();
+});
+$("remClear").addEventListener("click", () => { reminder=null; store.set("reminder", null); renderReminder(); });
+function checkReminder(){
+  if(!reminder) return;
+  const now = new Date();
+  const today = now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
+  if(fmtClock(now.getTime())===reminder.time && reminder.firedDate!==today){
+    reminder.firedDate = today; store.set("reminder", reminder);
+    $("bannerText").textContent = "⏰ " + reminder.time + " " + reminder.label;
+    $("banner").classList.add("show");
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  }
+}
+$("bannerClose").addEventListener("click", () => $("banner").classList.remove("show"));
+renderReminder();
+</script>
+</body>
+</html>
